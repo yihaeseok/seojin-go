@@ -10,27 +10,22 @@
   a{color:#6cc5bd;font-weight:700}
 </style>
 <script>
-/* ===== 여기만 고치면 됩니다 =====
-   BASE : S-WORK 웹앱 배포 주소 (끝의 /exec 까지)
-   REPS : 영업사원 짧은 이름 → S-WORK [영업사원 QR]의 꼬리표
-          예) go.seojininfo.co.kr/a1  →  그 영업사원 QR 주소로 이동
-   ================================= */
+/* ===== S-WORK 웹앱 배포 주소가 바뀌면 아래 BASE 한 줄만 고칩니다 (404.html도 똑같이) =====
+   영업사원은 여기에 등록하지 않습니다. 주소 뒤 이름(예: /hong)을 S-WORK로 그대로 넘기고,
+   누구인지는 S-WORK [접수] > [영업사원 QR]의 짧은 주소·꼬리표로 찾습니다. */
 var BASE = 'https://script.google.com/macros/s/AKfycbzLtwhi1tJE2erUSQDZUufzFhICkT8-zeJ-GYWMUscnr4MlaGI_wuTBlkJc0RrtXACq/exec';
-var REPS = {
-  // 'a1': '꼬리표',
-  // 'hong': '꼬리표'
-};
 /* 바로가기: go.seojininfo.co.kr/상담, /주문, /as 처럼 화면을 바로 열 수 있습니다 */
 var KINDS = { 'consult':'consult', '상담':'consult', 'order':'order', '주문':'order', 'as':'as', 'AS':'as' };
 
 (function(){
-  var seg = decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,'')).split('/');
+  var path = location.pathname; try { path = decodeURIComponent(path); } catch (e) {}
+  var seg = path.split('/');
   var url = BASE + '?p=order', ref = '', kind = '';
   for (var i = 0; i < seg.length; i++) {
     var s = seg[i]; if (!s) continue;
     var low = s.toLowerCase();
-    if (REPS[low]) ref = REPS[low];
-    else if (KINDS[s] || KINDS[low]) kind = KINDS[s] || KINDS[low];
+    if (KINDS[s] || KINDS[low]) kind = KINDS[s] || KINDS[low];
+    else if (!ref && /^[a-z0-9][a-z0-9-]{1,19}$/.test(low)) ref = low;
   }
   if (kind) url += '&k=' + kind;
   if (ref) url += '&r=' + encodeURIComponent(ref);
